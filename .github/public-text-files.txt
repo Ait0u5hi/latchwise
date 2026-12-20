@@ -3,10 +3,13 @@
 README.md
 LICENSE
 SECURITY.md
+CODE_OF_CONDUCT.md
+NOTICE
 CONTRIBUTING.md
 CHANGELOG.md
 Makefile
 ruff.toml
+.quality-baseline.json
 requirements.in
 requirements-ci.txt
 .gitignore

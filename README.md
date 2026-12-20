@@ -51,8 +51,9 @@ python/latchwise/
 
 ## Quick start (Python)
 
-Python 3.11 or newer, on the standard library's `http.server` or any framework that hands you the peer address,
-the headers and the body.
+Python 3.11 or newer, on Linux or macOS, on the standard library's `http.server` or any framework that hands you the
+peer address, the headers and the body. The local-user check reads `/proc/net/tcp`, so on macOS everyone signs in.
+Windows is not supported: the audit log locks its file with `fcntl`.
 
 ```bash
 mkdir -p myapp/gate && touch myapp/gate/__init__.py
