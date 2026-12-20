@@ -1,12 +1,12 @@
 """oidc: sign-in through the organization's login server (docs/rules.md, way 3; SI-15, SI-20, SI-24),
 for products on local accounts. Any OpenID Connect server works: Entra ID, Okta, Google Workspace or Google, authentik,
-Keycloak. Needs accounts.py beside it and the locked library, Authlib (`pip install authlib`): Authlib's PKCE helper
+Keycloak. Needs accounts.py beside it and Authlib (`pip install authlib`): Authlib's PKCE helper
 and joserfc, the token library from the same project that replaces `authlib.jose`, which check the ID token.
 
-    org = OrgLogin(accounts, issuer="https://login.example.com/app", client_id="skill-hall",
-                   client_secret=read_secret("SKILL_HALL_OIDC_SECRET"),          # a file or the environment (SI-25)
-                   redirect_uri="https://skills.example.com/api/oidc/callback",
-                   roles={"skill-admins": "admin", "engineering": "editor", "everyone": "viewer"})
+    org = OrgLogin(accounts, issuer="https://login.example.com/app", client_id="my-app",
+                   client_secret=read_secret("MY_APP_OIDC_SECRET"),              # a file or the environment (SI-25)
+                   redirect_uri="https://app.example.com/api/oidc/callback",
+                   roles={"app-admins": "admin", "engineering": "editor", "everyone": "viewer"})
     url, binding = org.begin()                # redirect the browser there; set binding as a short cookie (below)
     session = org.finish(query, binding)      # on the callback: code + state from the query, the cookie's value
     org.backchannel_logout(logout_token)      # POST from the issuer: ends that person's sessions here

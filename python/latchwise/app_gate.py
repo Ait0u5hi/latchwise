@@ -2,9 +2,9 @@
 http.server or any framework that hands over the peer address, the headers and the body. The checks for this machine's user, the
 proxy and requests need only the standard library; the password functions need argon2-cffi.
 
-Copy this file into the app unchanged and pin it (see docs/getting-started.md). It is the gate skill-hall's `ui` uses, which in
-turn follows agent-workroom's: the user running it on this machine needs no sign-in; anyone else signs in with the
-page password (kept only as an Argon2id hash) or comes through a trusted proxy that names them.
+Copy this file into the app unchanged and pin it (see docs/getting-started.md). The user running the app on this
+machine needs no sign-in; anyone else signs in with the page password (kept only as an Argon2id hash) or comes
+through a trusted proxy that names them.
 
 The app keeps its own screens and its own routes. It calls, per request:
 

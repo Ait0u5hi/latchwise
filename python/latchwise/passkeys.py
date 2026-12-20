@@ -1,7 +1,7 @@
-"""passkeys: passkey sign-in for local accounts (docs/rules.md, SI-18), on the locked WebAuthn library
-(Duo Labs py_webauthn, `pip install webauthn`). Needs accounts.py beside it.
+"""passkeys: passkey sign-in for local accounts (docs/rules.md, SI-18), on py_webauthn
+(Duo Labs, `pip install webauthn`). Needs accounts.py beside it.
 
-    keys = Passkeys(accounts, rp_id="skills.example.com", rp_name="Skill Hall", origins=["https://skills.example.com"])
+    keys = Passkeys(accounts, rp_id="app.example.com", rp_name="My App", origins=["https://app.example.com"])
     options = keys.begin_register(who)              # JSON for navigator.credentials.create()
     keys.finish_register(who, credential, "laptop") # the browser's answer; several passkeys per account
     options = keys.begin_signin()                   # JSON for navigator.credentials.get(); discoverable, no name asked
