@@ -451,7 +451,7 @@ class ReviewFindings(Base):
 
     def test_torn_audit_line_does_not_break_export(self) -> None:
         ada, _, _ = self.admin()
-        with open(self.dir / "audit.log", "a") as f:
+        with open(self.dir / "audit.log", "a", encoding="utf-8") as f:
             f.write('{"time": "2026-\n')
         self.assertTrue(self.acc.export(ada, ada.id)["audit"])
         self.audit.prune()

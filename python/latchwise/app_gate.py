@@ -352,7 +352,7 @@ def peer_kind(peer: tuple, here: tuple, table_path: str = "/proc/net/tcp") -> st
     except (OSError, UnicodeDecodeError):
         return "here"
     owner = socket_owner(table, (str(ip), int(peer[1])), (str(mine), int(here[1])))
-    return "me" if owner == os.getuid() else "here"
+    return "me" if owner == os.getuid() else "here"  # windows-footgun: ok (reached only after /proc/net/tcp was read)
 
 
 def is_own(peer: str, headers: Mapping[str, str], port: int) -> bool:
