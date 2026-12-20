@@ -1,0 +1,13 @@
+# The module files keep the line length they were written with.
+line-length = 145
+target-version = "py311"
+
+[lint]
+select = ["E", "F", "W", "B", "S"]
+ignore = ["S101", "S603", "S607", "B904"]
+
+[lint.per-file-ignores]
+# The issuer URL is configured, https only (oidc.OrgLogin refuses anything else, bar localhost for tests); redirects are refused.
+"python/latchwise/oidc.py" = ["S310"]
+"python/tests/*" = ["S105", "S106", "S108", "S311", "E402"]
+"conformance/test_*" = ["S105", "S106", "S311", "E402"]

@@ -1,0 +1,47 @@
+# Runs the same command as a local check: make ci (the public-text check, the vendored-copy check, ruff,
+# every test and the conformance check's own tests). No network beyond installing the hash-pinned requirements.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  ci:
+    # GitHub-hosted: the repository is meant to be public, and a self-hosted runner would run code from any
+    # pull request on the machine that hosts it.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: make public (with the private-name list)
+        # Only this step gets the secret, so no test sees it. Without the secret (a fork) the check runs without a list.
+        env:
+          PRIVATE_NAMES: ${{ secrets.PRIVATE_NAMES }}
+        run: |
+          if [ -z "$PRIVATE_NAMES" ]; then
+            git config publictext.names none
+          fi
+          make public PYTHON="$(command -v python3)"
+      - name: make ci
+        run: |
+          git config publictext.names none
+          make ci PYTHON="$(command -v python3)"

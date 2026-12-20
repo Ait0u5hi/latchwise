@@ -1,0 +1,17 @@
+# The files this public repository may hold, one glob per line ("*" also matches "/").
+# scripts/check_public_text.py refuses a tracked file that matches no line.
+README.md
+LICENSE
+SECURITY.md
+CONTRIBUTING.md
+CHANGELOG.md
+Makefile
+ruff.toml
+requirements.in
+requirements-ci.txt
+.gitignore
+.github/*
+docs/*
+scripts/*
+python/*
+conformance/*
