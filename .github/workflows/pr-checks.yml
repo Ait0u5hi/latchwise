@@ -1,0 +1,28 @@
+# Every pull request check from gh-workflows in one job: agent-footer, pr-title, pr-body,
+# contributor-check, crossplatform-lint, repo-docs and doc-commands
+# (https://github.com/Ait0u5hi/gh-workflows, docs/checks.md). Forbidden words come from the
+# repository secret PR_FORBIDDEN_WORDS, so no word sits in this file or in a public run log.
+name: PR Checks
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pr-checks:
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: Ait0u5hi/gh-workflows/.github/workflows/reusable-pr-checks.yml@ef3a283c78b7b9c62b62cc9f1d2e44e02c7c9ce6
+    with:
+      runs-on: ubuntu-latest
+      doc-paths: 'CONTRIBUTING.md README.md docs/getting-started.md docs/conformance.md'
+    secrets:
+      forbidden_words: ${{ secrets.PR_FORBIDDEN_WORDS }}

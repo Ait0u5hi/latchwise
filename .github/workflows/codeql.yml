@@ -1,0 +1,24 @@
+# CodeQL code scanning for the Python files; results go to the Security tab.
+name: CodeQL
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+  security-events: write
+  actions: read
+
+jobs:
+  codeql:
+    uses: Ait0u5hi/gh-workflows/.github/workflows/reusable-codeql.yml@ef3a283c78b7b9c62b62cc9f1d2e44e02c7c9ce6
