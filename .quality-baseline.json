@@ -1,0 +1,285 @@
+{
+ "findings": {
+  "089a865d1e4e9d8712d8": {
+   "count": 1,
+   "message": "similar lines in test_accounts, test_passkeys_oidc",
+   "path": "test_accounts,test_passkeys_oidc",
+   "probe": "duplicates",
+   "rule": "R0801"
+  },
+  "08b04c232a9871f27487": {
+   "count": 1,
+   "message": "similar lines in test_app_gate, test_sign_in_check",
+   "path": "test_app_gate,test_sign_in_check",
+   "probe": "duplicates",
+   "rule": "R0801"
+  },
+  "0b1bec5b11a1f1434933": {
+   "count": 1,
+   "message": "unused variable ...",
+   "path": "python/examples/example_server.py",
+   "probe": "dead-code",
+   "rule": "unused variable"
+  },
+  "0ef0eb93ff0f9f56a579": {
+   "count": 1,
+   "message": "similar lines in accounts, app_gate",
+   "path": "accounts,app_gate",
+   "probe": "duplicates",
+   "rule": "R0801"
+  },
+  "0fbc458a24e383a8acd7": {
+   "count": 1,
+   "message": "unused class ...",
+   "path": "python/tests/test_accounts.py",
+   "probe": "dead-code",
+   "rule": "unused class"
+  },
+  "23c477cdf13d61583b9f": {
+   "count": 1,
+   "message": "unused method ...",
+   "path": "python/examples/example_server.py",
+   "probe": "dead-code",
+   "rule": "unused method"
+  },
+  "2af35ecb035b913c78da": {
+   "count": 1,
+   "message": "unused variable ...",
+   "path": "python/latchwise/app_gate.py",
+   "probe": "dead-code",
+   "rule": "unused variable"
+  },
+  "308e11605615e2f21fb6": {
+   "count": 1,
+   "message": "unused class ...",
+   "path": "python/tests/test_accounts.py",
+   "probe": "dead-code",
+   "rule": "unused class"
+  },
+  "3a014cb35341f519ca57": {
+   "count": 1,
+   "message": "unused method ...",
+   "path": "python/examples/example_accounts_server.py",
+   "probe": "dead-code",
+   "rule": "unused method"
+  },
+  "4396fbe409e11755832b": {
+   "count": 1,
+   "message": "unused method ...",
+   "path": "python/examples/example_server.py",
+   "probe": "dead-code",
+   "rule": "unused method"
+  },
+  "4eabf923622c5481b769": {
+   "count": 1,
+   "message": "unused class ...",
+   "path": "python/tests/test_accounts.py",
+   "probe": "dead-code",
+   "rule": "unused class"
+  },
+  "501fcbe5be8c00236739": {
+   "count": 1,
+   "message": "unused method ...",
+   "path": "python/latchwise/oidc.py",
+   "probe": "dead-code",
+   "rule": "unused method"
+  },
+  "55231e5449dc8dc671e5": {
+   "count": 1,
+   "message": "similar lines in test_accounts, test_app_gate",
+   "path": "test_accounts,test_app_gate",
+   "probe": "duplicates",
+   "rule": "R0801"
+  },
+  "692d37981682e0078a2c": {
+   "count": 2,
+   "message": "similar lines in example_accounts_server, example_server",
+   "path": "example_accounts_server,example_server",
+   "probe": "duplicates",
+   "rule": "R0801"
+  },
+  "7014a8fc68781baf2532": {
+   "count": 1,
+   "message": "unused variable ...",
+   "path": "python/latchwise/passkeys.py",
+   "probe": "dead-code",
+   "rule": "unused variable"
+  },
+  "7065dcc75cc4b676b99b": {
+   "count": 1,
+   "message": "unused function ...",
+   "path": "python/latchwise/app_gate.py",
+   "probe": "dead-code",
+   "rule": "unused function"
+  },
+  "763a7a93f1d83713ef9b": {
+   "count": 1,
+   "message": "unused class ...",
+   "path": "python/tests/test_accounts.py",
+   "probe": "dead-code",
+   "rule": "unused class"
+  },
+  "78c7dba541aa289a1ac3": {
+   "count": 1,
+   "message": "unused method ...",
+   "path": "python/examples/example_accounts_server.py",
+   "probe": "dead-code",
+   "rule": "unused method"
+  },
+  "7bc4e4690b9bddde4c07": {
+   "count": 1,
+   "message": "unused class ...",
+   "path": "python/tests/test_accounts.py",
+   "probe": "dead-code",
+   "rule": "unused class"
+  },
+  "80bd2d18d6bc6a8324c4": {
+   "count": 2,
+   "message": "unused attribute ...",
+   "path": "conformance/test_sign_in_check.py",
+   "probe": "dead-code",
+   "rule": "unused attribute"
+  },
+  "8490f6d594c36e3ee780": {
+   "count": 1,
+   "message": "unused method ...",
+   "path": "conformance/test_sign_in_check.py",
+   "probe": "dead-code",
+   "rule": "unused method"
+  },
+  "8b8e0b6c85dd52ef422a": {
+   "count": 1,
+   "message": "unused class ...",
+   "path": "python/tests/test_accounts.py",
+   "probe": "dead-code",
+   "rule": "unused class"
+  },
+  "91450172b3cc3123955d": {
+   "count": 1,
+   "message": "unused method ...",
+   "path": "python/examples/example_server.py",
+   "probe": "dead-code",
+   "rule": "unused method"
+  },
+  "96c33a439a62e36f387e": {
+   "count": 1,
+   "message": "unused variable ...",
+   "path": "python/latchwise/audit.py",
+   "probe": "dead-code",
+   "rule": "unused variable"
+  },
+  "9ce50aad9aa9c719175e": {
+   "count": 1,
+   "message": "unused method ...",
+   "path": "python/latchwise/app_gate.py",
+   "probe": "dead-code",
+   "rule": "unused method"
+  },
+  "a07d94f6b80d7e543ad7": {
+   "count": 1,
+   "message": "unused variable ...",
+   "path": "python/examples/example_accounts_server.py",
+   "probe": "dead-code",
+   "rule": "unused variable"
+  },
+  "a6e413833d4508f91f64": {
+   "count": 1,
+   "message": "unused method ...",
+   "path": "conformance/test_sign_in_check.py",
+   "probe": "dead-code",
+   "rule": "unused method"
+  },
+  "a90b9cd38b001ea3511d": {
+   "count": 1,
+   "message": "unused function ...",
+   "path": "python/latchwise/oidc.py",
+   "probe": "dead-code",
+   "rule": "unused function"
+  },
+  "aa90930e6335f14c4b46": {
+   "count": 1,
+   "message": "unused class ...",
+   "path": "python/tests/test_accounts.py",
+   "probe": "dead-code",
+   "rule": "unused class"
+  },
+  "ae828e999a55cc676e9f": {
+   "count": 1,
+   "message": "unused class ...",
+   "path": "python/tests/test_accounts.py",
+   "probe": "dead-code",
+   "rule": "unused class"
+  },
+  "b489c623c6adbcafcf82": {
+   "count": 1,
+   "message": "unused attribute ...",
+   "path": "python/examples/example_accounts_server.py",
+   "probe": "dead-code",
+   "rule": "unused attribute"
+  },
+  "bce9e6c9997618a00e2a": {
+   "count": 1,
+   "message": "unused method ...",
+   "path": "conformance/test_sign_in_check.py",
+   "probe": "dead-code",
+   "rule": "unused method"
+  },
+  "bfb2c90d7a09ea40706e": {
+   "count": 1,
+   "message": "unused variable ...",
+   "path": "python/latchwise/accounts.py",
+   "probe": "dead-code",
+   "rule": "unused variable"
+  },
+  "d1e1912f51a57d934a76": {
+   "count": 1,
+   "message": "unused method ...",
+   "path": "python/examples/example_accounts_server.py",
+   "probe": "dead-code",
+   "rule": "unused method"
+  },
+  "d3a6bd7a717b82f8b127": {
+   "count": 1,
+   "message": "unused class ...",
+   "path": "python/tests/test_accounts.py",
+   "probe": "dead-code",
+   "rule": "unused class"
+  },
+  "d93d13e5312306354750": {
+   "count": 1,
+   "message": "unused variable ...",
+   "path": "python/latchwise/oidc.py",
+   "probe": "dead-code",
+   "rule": "unused variable"
+  },
+  "e696c0fca6c1d374e950": {
+   "count": 1,
+   "message": "unused variable ...",
+   "path": "python/examples/example_accounts_server.py",
+   "probe": "dead-code",
+   "rule": "unused variable"
+  },
+  "ec1e8aa4fd72e2041add": {
+   "count": 1,
+   "message": "unused variable ...",
+   "path": "python/examples/example_server.py",
+   "probe": "dead-code",
+   "rule": "unused variable"
+  },
+  "ed636f54f9c0af29c78c": {
+   "count": 1,
+   "message": "unused attribute ...",
+   "path": "python/examples/example_server.py",
+   "probe": "dead-code",
+   "rule": "unused attribute"
+  },
+  "fe0e537d9408d0da9e44": {
+   "count": 1,
+   "message": "unused variable ...",
+   "path": "python/latchwise/oidc.py",
+   "probe": "dead-code",
+   "rule": "unused variable"
+  }
+ },
+ "version": 1
+}

@@ -1,0 +1,22 @@
+# Lint, dead-code and duplicate-code findings the committed baseline (.quality-baseline.json) does not
+# already hold. Report-only until its runs here show no false positives; then set enforce: true.
+name: Quality Ratchet
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: quality-ratchet-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  quality-ratchet:
+    uses: Ait0u5hi/gh-workflows/.github/workflows/reusable-quality-ratchet.yml@ef3a283c78b7b9c62b62cc9f1d2e44e02c7c9ce6
+    with:
+      paths: "python conformance"

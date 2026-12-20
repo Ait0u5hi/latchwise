@@ -1,0 +1,12 @@
+# Refuses a pull request that adds a dependency with a known high-severity vulnerability.
+name: Dependency Review
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-review:
+    uses: Ait0u5hi/gh-workflows/.github/workflows/reusable-dependency-review.yml@ef3a283c78b7b9c62b62cc9f1d2e44e02c7c9ce6
