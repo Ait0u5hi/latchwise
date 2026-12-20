@@ -61,7 +61,7 @@ The hard parts come from these libraries; latchwise writes only the rules around
   and when it is checked). No composition rules, no forced expiry.
 - **SI-6** It is stored only as an Argon2id PHC string with at least m=19456 KiB, t=2, p=1, a 16-byte random salt and
   a 32-byte hash (OWASP's minimum); a stored hash below that floor matches nothing. Hashes live in a store only the
-  app's user may read (a 0600 file or the app's database). Changing or clearing a password ends that account's
+  app's user may read (a 0600 file or the app's database), outside any sandbox an agent the app runs can read. Changing or clearing a password ends that account's
   sessions at once. *(review)*
 - **SI-7** Wrong passwords, setup codes and backup codes: at most 5 a minute and 30 an hour for the whole app, then
   429 until the window passes. The limit is for the whole app, never per address a client can write (a forwarding
@@ -111,7 +111,7 @@ The hard parts come from these libraries; latchwise writes only the rules around
 
 - **SI-21** Every app has roles, at least a read-only one, an editing one and an admin one (named in the app's own
   words), and every API route names the role it needs; a route with no role named refuses everyone. The first
-  account is an admin. *(review, plus the check that an account with the read-only role cannot write)*
+  account is an admin. *(review; the Python tests check that the read-only role cannot write)*
 - **SI-22** Each app keeps an audit log: sign-in and its failures, sign-out, accounts and roles made, changed or
   removed, keys issued and revoked. One JSON line each with time, actor (person or agent, and for an agent the
   person it acts for), action, target and result; no secret in it (SI-17); kept at least 90 days by default.
@@ -151,7 +151,8 @@ For an app that sits behind a sign-in proxy on the same machine (such as oauth2-
   resource metadata (RFC 9728), accepts only tokens issued for itself (RFC 8707), and never passes a token it
   received on to another service.
 - **SI-25** Secrets an app needs (its client secret, keys for other services, its signing keys) come from a file
-  (0600) or an environment variable named in its docs, so whatever secrets manager a company runs can supply them.
+  (0600) or an environment variable named in its docs, so whatever secrets manager a company runs can supply them;
+  no app requires a particular one.
   Secrets the app must keep itself are encrypted at rest. *(review)*
 
 ## Adopting the rules

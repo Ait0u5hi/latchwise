@@ -25,8 +25,8 @@ review and CodeQL.
   and passes after.
 - Bump the module's `VERSION` and add a line to [CHANGELOG.md](CHANGELOG.md) naming the files it touches, so apps
   know which copies to update.
-- Keep each module importable both as a plain file and inside a package (the `try: from . import ...` pattern at the
-  top of each file).
+- Keep each module importable both as a plain file and inside a package: the `if __package__:` branch at the top of
+  each file, never a fallback by name that could pick up another module.
 - New dependencies need a strong reason. The hard parts stay in argon2-cffi, py_webauthn, Authlib and joserfc.
 
 ## Tests

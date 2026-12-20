@@ -15,7 +15,7 @@ session = keys.finish_signin(credential)          # a session, as accounts.sign_
 
 - The relying party is the app's host name. Passkeys work only over HTTPS or on localhost.
 - User verification is always required, since a passkey here is the only factor.
-- Each challenge works once, for five minutes. Failures count against the guess limit.
+- Each challenge works once, for five minutes. Failed passkey sign-ins count against the guess limit.
 - A passkey whose signature counter goes backwards is refused.
 - Adding a passkey needs a sign-in within the last ten minutes. A password reset removes the account's passkeys.
 
@@ -32,7 +32,7 @@ org = OrgLogin(accounts, issuer="https://login.example.com/app", client_id="my-a
                roles={"app-admins": "admin", "engineering": "editor", "everyone": "viewer"})
 url, binding = org.begin()                 # send the browser to url; set binding as a short SameSite=Lax cookie
 session = org.finish(query, binding)       # on the callback; refuses a callback from another browser
-org.backchannel_logout(logout_token)       # a POST from the issuer: ends that person's sessions here
+org.backchannel_logout(logout_token)       # a POST from the issuer: ends that person's sessions here (by sub)
 ```
 
 - The code flow runs on the server with PKCE (S256), `state` and `nonce`. joserfc checks the ID token's signature,

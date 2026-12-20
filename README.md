@@ -20,7 +20,7 @@ around them: who may sign in, how, with which role, and what gets written down.
 - **Recovery without email.** Ten single-use backup codes per account, admin reset links, and a command-line reset
   for when nobody can sign in.
 - **Organization sign-in.** Point the app at any OpenID Connect server (Entra ID, Okta, Google Workspace,
-  authentik, Keycloak). Groups map to roles at each sign-in, and back-channel logout ends sessions.
+  authentik, Keycloak). Groups map to roles at each sign-in, and back-channel logout ends a person's sessions.
 - **Agents.** Agent accounts sign in only with keys an admin issues: scoped to a role, with an expiry, revocable
   one by one.
 - **An audit log.** One JSON line per sign-in, failure, role change, key and deletion, with account ids only, kept
@@ -67,13 +67,19 @@ from myapp.gate.accounts import Accounts
 from myapp.gate.audit import AuditLog
 
 accounts = Accounts(state / "accounts.db", AuditLog(state / "audit.log"), roles=("viewer", "editor", "admin"))
-print(f"Open http://localhost:8080/#setup={accounts.open_setup()} to make the first account")
+if not accounts.has_accounts():
+    print(f"Open http://localhost:8080/#setup={accounts.open_setup()} to make the first account")
 
 who = accounts.who(request.headers.get("Cookie"))   # a signed-in person, or None
 accounts.require(who, "editor")                      # raises Refused below that role
 ```
 
-The two example servers in `python/examples/` are complete, runnable apps: start from their handlers.
+The two example servers in `python/examples/` are complete, runnable apps: start from their handlers. Run them with
+the module files on the path:
+
+```bash
+PYTHONPATH=python/latchwise python3 python/examples/example_accounts_server.py --port 8798 --state-dir ./state
+```
 [Getting started](docs/getting-started.md) walks through wiring one in.
 
 ## Check your app

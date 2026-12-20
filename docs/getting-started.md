@@ -31,7 +31,8 @@ write the new hashes. Make changes here first, not in your copy.
 ## 3. Wire the requests
 
 `python/examples/example_server.py` (page password) and `python/examples/example_accounts_server.py` (local accounts)
-are complete apps on the standard library's `http.server`. Start from their handlers. Per request, the app:
+are complete apps on the standard library's `http.server`. Start from their handlers; run them with
+`PYTHONPATH=python/latchwise` so they find the module files. Per request, the app:
 
 1. Works out who is asking: `app_gate.peer_kind` and `app_gate.is_own` for the local user (SI-1),
    `app_gate.proxy_identity` for a trusted front door (SI-14), `accounts.who` for a session cookie,
@@ -62,5 +63,5 @@ Run the [conformance check](conformance.md) against a throwaway instance in CI.
 
 ## State and processes
 
-Accounts live in one SQLite file and the audit log in one append-only file, both 0600. Run one app process per
-state folder. A second process may open it at the same time, such as a command-line reset beside the running app.
+Accounts live in one SQLite file (kept 0600) and the audit log in one append-only file (made 0600; an existing log
+keeps its mode). Run one app process per state folder. A second process may open it at the same time, such as a command-line reset beside the running app.

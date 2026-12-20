@@ -48,12 +48,15 @@ hash, expires, and can be revoked one by one. Its role is the lowest of its own,
 admin's. Agents send `Authorization: Bearer <key>`, and the audit log records the agent and the admin it acts for
 (SI-16, SI-24).
 
+Creating and changing accounts needs a person. An agent key with the admin role can list and export accounts and
+revoke keys, so give agents the admin role only when they need that.
+
 Issuing a key or new backup codes needs a sign-in within the last ten minutes. An admin's own password change also
 revokes the keys they issued for agents.
 
 ## The audit log and personal data
 
-Every sign-in, failure, account, role, key and deletion is one JSON line in the audit log, with account ids only, kept
+Every sign-in, failed sign-in, account, role, key and deletion is one JSON line in the audit log, with account ids only, kept
 90 days (SI-22). `accounts.export(by, account_id)` gives one person's data as JSON; `accounts.delete(by, account_id)`
 ends their sessions and keys at once (SI-23).
 
