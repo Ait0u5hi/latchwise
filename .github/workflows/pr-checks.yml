@@ -20,7 +20,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
-    uses: Ait0u5hi/gh-workflows/.github/workflows/reusable-pr-checks.yml@ef3a283c78b7b9c62b62cc9f1d2e44e02c7c9ce6
+    uses: Ait0u5hi/gh-workflows/.github/workflows/reusable-pr-checks.yml@084799655e13dc8a769b9648b55e7dedfd45a376
     with:
       runs-on: ubuntu-latest
       doc-paths: 'CONTRIBUTING.md README.md docs/getting-started.md docs/conformance.md'
