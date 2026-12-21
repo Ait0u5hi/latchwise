@@ -192,7 +192,7 @@ def run(app: App, protected: str, password: str | None, signin: str = "/api/sign
         report.add("SI-3", "no password: stranger gets 401/403", r.status in (401, 403), f"got {r.status}")
     check_headers(report, r, "API refusal", needs_no_store=True)
     owner_page = app.request("GET", page)
-    check_headers(report, owner_page, f"owner GET {page}", needs_no_store=False)
+    check_headers(report, owner_page, f"local user GET {page}", needs_no_store=False)
 
     # SI-12 as the local user (another site can drive their browser too), on the sign-in post and on a write. The
     # rule names each code, so a blanket 401 or 400 does not pass: an app that answers those has not checked.
