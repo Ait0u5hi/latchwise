@@ -31,8 +31,8 @@ reviewer checks by hand) or `-`. Status:
 | ASVS V7 Session Management | 6 | 10 | 0 | 1 | 2 | 0 | 19 |
 | ASVS V8 Authorization | 3 | 4 | 0 | 4 | 1 | 1 | 13 |
 | ASVS V10 OAuth and OIDC | 6 | 3 | 0 | 0 | 0 | 5 | 14 |
-| NIST SP 800-63B-4 | 18 | 12 | 1 | 3 | 8 | 0 | 42 |
-| All | 48 | 39 | 3 | 11 | 19 | 15 | 135 |
+| NIST SP 800-63B-4 | 17 | 13 | 1 | 3 | 8 | 0 | 42 |
+| All | 47 | 40 | 3 | 11 | 19 | 15 | 135 |
 
 Rows that cover a range of ASVS ids (for example 10.3.1 to 10.3.5) count as one.
 
@@ -310,7 +310,7 @@ Rows that cover a range of ASVS ids (for example 10.3.1 to 10.3.5) count as one.
 | Control | What it asks | latchwise rule(s) | Evidence | Status |
 | --- | --- | --- | --- | --- |
 | NIST 4.1 record | Keep a record of bound authenticators with dates. | SI-18 | `python/tests/test_passkeys_oidc.py::PasskeyTests::test_several_passkeys_and_removal` | Met: creation and last-use times; no source address. |
-| NIST 4.1.2.1 additional | Allow several authenticators; binding needs authentication at the needed level. | SI-18 | `python/tests/test_passkeys_oidc.py::PasskeyTests::test_several_passkeys_and_removal`; `python/tests/test_passkeys_oidc.py::PasskeyTests::test_adding_a_passkey_needs_a_fresh_sign_in`; `python/tests/test_passkeys_oidc.py::PasskeyTests::test_keys_and_agents_cannot_add_passkeys` | Met |
+| NIST 4.1.2.1 additional | Allow several authenticators; binding needs authentication at the needed level. | SI-18 | `python/tests/test_passkeys_oidc.py::PasskeyTests::test_several_passkeys_and_removal`; `python/tests/test_passkeys_oidc.py::PasskeyTests::test_adding_a_passkey_needs_a_fresh_sign_in`; `python/tests/test_passkeys_oidc.py::PasskeyTests::test_keys_and_agents_cannot_add_passkeys` | Partly: several passkeys are allowed and adding one needs a recent sign-in, but a session from a password or a backup code alone can add a passkey, which is a stronger authenticator than the one used to sign in. |
 | NIST 4.1.2.1 notice | Tell the subscriber, by an independent channel, when an authenticator is added. | SI-22 | - | Not covered: audit log only. |
 | NIST 4.1.4 Renewal | Bind a replacement before an expiring authenticator ends. | SI-16 | - | Not covered: no reminders. |
 
