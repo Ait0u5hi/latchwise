@@ -54,7 +54,7 @@ Rows that cover a range of ASVS ids (for example 10.3.1 to 10.3.5) count as one.
 | ASVS 6.2.2 | Users can change their password. | SI-5, SI-6 | `python/tests/test_accounts.py::Recovery::test_change_password_ends_other_sessions` | Met |
 | ASVS 6.2.3 | Changing a password needs the current and the new one. | SI-6 | `python/tests/test_accounts.py::Recovery::test_change_password_ends_other_sessions` | Met |
 | ASVS 6.2.4 | New passwords are checked against at least the top 3000 passwords. | - | - | Not covered: no blocklist. |
-| ASVS 6.2.5 | Any composition allowed, no character-type rules. | SI-5 | `python/tests/test_app_gate.py::PasswordTest::test_floor_is_fifteen` | Met: no character-type rules; only control characters are refused, so a password stays one line of printable text. |
+| ASVS 6.2.5 | Any composition allowed, no character-type rules. | SI-5 | `python/tests/test_app_gate.py::PasswordTest::test_floor_is_fifteen` | Met: no character-type rules; only ASCII control characters are refused, so a password stays one line of printable text (no test covers that refusal). |
 | ASVS 6.2.6 | Password fields use type=password. | - | - | App's job: the app draws the screen. |
 | ASVS 6.2.7 | Paste, browser helpers and password managers are allowed. | - | - | App's job: the app draws the screen. |
 | ASVS 6.2.8 | Verify the password as received, no truncation or case change. | SI-5 | `python/tests/test_app_gate.py::PasswordTest::test_same_password_in_another_unicode_form_matches`; `python/tests/test_app_gate.py::PasswordTest::test_password_set_before_normalizing_still_matches` | Partly: NFKC normalization is applied before hashing, a stated deviation; ASVS asks for the password exactly as received, NIST 800-63B-4 allows it |
