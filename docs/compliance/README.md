@@ -24,7 +24,10 @@ gh attestation verify latchwise-python-v1.0.0.tar.gz --repo Ait0u5hi/latchwise \
     --deny-self-hosted-runners
 gh attestation verify latchwise-python-v1.0.0.tar.gz --repo Ait0u5hi/latchwise \
     --signer-workflow Ait0u5hi/latchwise/.github/workflows/release.yml --source-ref refs/tags/v1.0.0 \
-    --predicate-type https://cyclonedx.org/bom
+    --predicate-type https://cyclonedx.org/bom --deny-self-hosted-runners
+gh attestation verify latchwise-python-v1.0.0.cdx.json --repo Ait0u5hi/latchwise \
+    --signer-workflow Ait0u5hi/latchwise/.github/workflows/release.yml --source-ref refs/tags/v1.0.0 \
+    --deny-self-hosted-runners
 sha256sum -c latchwise-python-v1.0.0.tar.gz.sha256
 ```
 
@@ -32,7 +35,8 @@ The first command shows the archive was built by this repository's release workf
 from the tag you name. The workflow also checks that the tag's commit is on main, but a tag on another branch would
 run that branch's copy of the workflow, which could skip the check. To be sure, check it yourself in a clone:
 `git merge-base --is-ancestor v1.0.0 origin/main`. The second command
-shows the SBOM was signed for that same archive. The SBOM (`.cdx.json`) lists every library the files run on, with
+shows an SBOM was signed for that same archive, and the third shows the `.cdx.json` file you downloaded is the one the
+workflow built. The SBOM (`.cdx.json`) lists every library the files run on, with
 exact versions, for your own vulnerability tracking. It is made for Linux and the Python on GitHub's `ubuntu-latest`
 runner (CPython 3.12 today); other platforms may pull different wheels. After
 you copy the files in, pin them by hash in your app ([Getting started](../getting-started.md)).

@@ -56,13 +56,22 @@ jobs:
           NAME: ${{ github.ref_type == 'tag' && github.ref_name || 'dev' }}
         run: |
           set -euo pipefail
-          mkdir -p dist
+          mkdir -p dist sbom
           base="latchwise-python-${NAME}"
           git archive --format=tar --prefix="${base}/" HEAD \
             python/latchwise conformance docs LICENSE NOTICE README.md CHANGELOG.md requirements.in \
             | gzip -n > "dist/${base}.tar.gz"
           (cd dist && sha256sum "${base}.tar.gz" > "${base}.tar.gz.sha256")
           echo "base=${base}" >> "$GITHUB_OUTPUT"
+
+      # Stored before any SBOM tool runs in this workspace, so nothing it does can change what is signed.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-archive
+          path: |
+            dist/${{ steps.archive.outputs.base }}.tar.gz
+            dist/${{ steps.archive.outputs.base }}.tar.gz.sha256
+          retention-days: 14
 
       - name: Install the libraries it runs on, as pinned (hash-checked, no dev tools)
         run: |
@@ -84,14 +93,14 @@ jobs:
         with:
           path: runtime-env
           format: cyclonedx-json
-          output-file: dist/${{ steps.archive.outputs.base }}.cdx.json
+          output-file: sbom/${{ steps.archive.outputs.base }}.cdx.json
           upload-artifact: false
           upload-release-assets: false
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: release-files
-          path: dist/
+          name: release-sbom
+          path: sbom/
           retention-days: 14
 
   sign-and-release:
@@ -108,13 +117,16 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: release-files
+          pattern: release-*
+          merge-multiple: true
           path: dist
 
-      - name: Sign build provenance for the archive
+      - name: Sign build provenance for the archive and the SBOM file
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
-          subject-path: dist/${{ env.BASE }}.tar.gz
+          subject-path: |
+            dist/${{ env.BASE }}.tar.gz
+            dist/${{ env.BASE }}.cdx.json
 
       - name: Sign the SBOM against the archive
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
