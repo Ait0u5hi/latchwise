@@ -283,6 +283,31 @@ class OidcTests(Base):
         self.assertEqual(self.org.backchannel_logout(self.issuer.logout_token(None, sid="unknown")), 0)
         self.assertEqual(self.status(self.org.backchannel_logout, self.issuer.logout_token(None)), 400)
 
+    def test_held_id_tokens_go_with_their_sessions(self) -> None:
+        sessions = []
+        for _ in range(40):  # past the 32 sessions one account may have
+            sessions.append(self.sign_in())
+            self.clock.now += 1
+        self.assertIsNone(self.acc.who(f"session={sessions[0]}"))
+        self.assertIsNone(self.org.sign_out(f"session={sessions[0]}"))  # its token went when it was pushed out
+        self.assertLessEqual(len(self.org.signed_in), 32)
+        self.assertIsNotNone(self.org.sign_out(f"session={sessions[-1]}"))
+        self.acc.sign_out(f"session={sessions[-2]}")  # ended without the org's sign-out
+        self.assertIsNone(self.org.sign_out(f"session={sessions[-2]}"))
+        self.org.backchannel_logout(self.issuer.logout_token("u-1"))
+        self.assertEqual(self.org.signed_in, {})  # a logout by sub takes every held token of that person
+
+    def test_a_sid_logout_during_a_sign_in_is_not_lost(self) -> None:
+        self.org.backchannel_logout(self.issuer.logout_token(None, sid="idp-9"))
+        url, binding = self.org.begin()
+        query = self.issuer.log_in(url, "u-1", ["all"], sid="idp-9")
+        self.assertEqual(self.status(self.org.finish, query, binding), 401)
+        self.assertEqual(self.org.signed_in, {})
+
+    def test_a_logout_token_needs_an_expiry(self) -> None:
+        self.sign_in()
+        self.assertEqual(self.status(self.org.backchannel_logout, self.issuer.logout_token("u-1", exp=None)), 400)
+
     def test_oidc_accounts_have_no_password(self) -> None:
         self.sign_in(preferred_username="grace")
         self.assertEqual(self.status(self.acc.sign_in, "grace", ""), 401)

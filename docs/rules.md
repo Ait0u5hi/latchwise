@@ -108,6 +108,8 @@ The hard parts come from these libraries; latchwise writes only the rules around
 - **SI-15** Tokens from a sign-in never reach the browser: the app keeps them server-side and gives the browser only
   its own session cookie (RFC 9700). The access token is dropped after sign-in; the ID token is kept only in memory,
   beside its session and never written down, as the hint the issuer's sign-out needs, and goes when the session does.
+  The one exception is that hint: at sign-out it rides in the redirect to the issuer's end-session endpoint, as
+  OpenID Connect RP-Initiated Logout 1.0 defines, and the app never logs that URL.
 
 ## Roles, audit and personal data
 

@@ -44,11 +44,11 @@ from joserfc.jwk import KeySet
 
 # Beside each other as plain files, or copied together into a package of the product's: both work unchanged.
 if __package__:  # never a fallback by name, which could pick up another module called so
-    from .accounts import NAME, SESSIONS_MAX, Accounts, _digest
-    from .app_gate import SESSION_SECONDS, Refused
+    from .accounts import NAME, Accounts, _digest
+    from .app_gate import Refused
 else:
-    from accounts import NAME, SESSIONS_MAX, Accounts, _digest
-    from app_gate import SESSION_SECONDS, Refused
+    from accounts import NAME, Accounts, _digest
+    from app_gate import Refused
 
 VERSION = "2.1.0"
 ALGORITHMS = ["RS256", "ES256", "PS256", "EdDSA"]  # never "none", never a shared-secret HS*
@@ -118,8 +118,11 @@ class OrgLogin:
         # digest of state -> (nonce, verifier, expires, digest of the browser binding)
         self.pending: dict[bytes, tuple[str, str, float, bytes]] = {}
         self.seen_logout: dict[str, float] = {}  # jti of back-channel logout tokens, against replay
-        # digest of a session this issuer signed in -> (expires, its ID token for the sign-out hint, the issuer's sid)
-        self.signed_in: dict[bytes, tuple[float, str, str | None]] = {}
+        # digest of a live session this issuer signed in -> (its ID token for the sign-out hint, the issuer's sid).
+        # An entry lives only as long as its session in accounts.sessions: that store's caps (per account and in all)
+        # bound this one, and every ending there (sign-out, a logout, a role stripped, a deleted account) drops it here.
+        self.signed_in: dict[bytes, tuple[str, str | None]] = {}
+        self.ended_sids: dict[str, float] = {}  # sid -> when a back-channel logout named it (a sign-in finishing then)
         self.lock = threading.Lock()
         self._meta: dict | None = None
         self._keys: tuple[KeySet, float] | None = None
@@ -245,17 +248,28 @@ class OrgLogin:
         self._check_claims(claims, nonce)
         session = self._sign_in(claims)
         sid = claims.get("sid")
-        self._hold(session, tokens["id_token"], sid if isinstance(sid, str) and sid else None)
+        sid = sid if isinstance(sid, str) and sid else None
+        with self.lock:
+            self._prune()
+            ended = sid is not None and sid in self.ended_sids
+            if not ended:
+                self.signed_in[_digest(session)] = (tokens["id_token"], sid)
+        if ended:  # the issuer ended this session while the sign-in was finishing
+            self.accounts.sign_out(f"{self.accounts.cookie}={session}")
+            raise Refused(401, "your organization signed you out: sign in again")
         return session
 
-    def _hold(self, session: str, id_token: str, sid: str | None) -> None:
+    def _prune(self) -> None:
+        """Keep only entries whose session is still live in accounts (called with self.lock held)."""
         at = self.clock()
-        with self.lock:
-            live = {k: v for k, v in self.signed_in.items() if v[0] > at}
-            while len(live) >= SESSIONS_MAX:
-                live.pop(min(live, key=lambda k: live[k][0]))
-            live[_digest(session)] = (at + SESSION_SECONDS, id_token, sid)
-            self.signed_in = live
+        self.ended_sids = {k: v for k, v in self.ended_sids.items() if v > at - LOGOUT_MAX_AGE - LEEWAY}
+        if not self.signed_in:
+            return
+        generations = dict(self.accounts._all("SELECT id, generation FROM accounts"))
+        with self.accounts.lock:
+            sessions = dict(self.accounts.sessions)
+        self.signed_in = {k: v for k, v in self.signed_in.items()
+                          if (s := sessions.get(k)) and s[0] > at and generations.get(s[1]) == s[2]}
 
     def _role_for(self, claims: dict) -> str | None:
         groups = claims.get(self.groups_claim)
@@ -315,11 +329,12 @@ class OrgLogin:
         held = None
         if session:
             with self.lock:
+                self._prune()
                 held = self.signed_in.pop(_digest(session), None)
         self.accounts.sign_out(cookie_header)
         if held is None:
             return None
-        return self.end_session_url(return_to, held[1])
+        return self.end_session_url(return_to, held[0])
 
     def end_session_url(self, return_to: str | None = None, id_token: str | None = None) -> str | None:
         """The issuer's sign-out URL (OpenID Connect RP-Initiated Logout 1.0), if it offers one. Prefer sign_out(),
@@ -347,6 +362,9 @@ class OrgLogin:
         issued = claims.get("iat")
         if not isinstance(issued, (int, float)) or not at - LOGOUT_MAX_AGE <= issued <= at + LEEWAY:
             raise Refused(400, "that logout token is too old or from the future")
+        expires = claims.get("exp")  # REQUIRED in a logout token (Back-Channel Logout 1.0, 2.4)
+        if not isinstance(expires, (int, float)) or expires < at - LEEWAY:
+            raise Refused(400, "that logout token has no expiry or has expired")
         with self.lock:
             self.seen_logout = {k: v for k, v in self.seen_logout.items() if v > at - LOGOUT_MAX_AGE - LEEWAY}
             if not jti or jti in self.seen_logout:
@@ -358,7 +376,8 @@ class OrgLogin:
             if not isinstance(sid, str) or not sid:
                 raise Refused(400, "that logout token names neither sub nor sid")
             with self.lock:
-                gone = [k for k, v in self.signed_in.items() if v[2] == sid]
+                self.ended_sids[sid] = at
+                gone = [k for k, v in self.signed_in.items() if v[1] == sid]
                 for k in gone:
                     self.signed_in.pop(k)
             ended = set()
@@ -376,6 +395,8 @@ class OrgLogin:
             return 0
         with self.accounts.lock:
             self.accounts._end_sessions(row[0])
+        with self.lock:
+            self._prune()  # the ended sessions' ID tokens go with them
         self.accounts.audit.record("issuer", "signout", row[0], via="backchannel")
         return 1
 
