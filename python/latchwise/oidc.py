@@ -123,6 +123,7 @@ class OrgLogin:
         # bound this one, and every ending there (sign-out, a logout, a role stripped, a deleted account) drops it here.
         self.signed_in: dict[bytes, tuple[str, str | None]] = {}
         self.ended_sids: dict[str, float] = {}  # sid -> when a back-channel logout named it (a sign-in finishing then)
+        self.ended_subs: dict[str, float] = {}  # sub -> when a back-channel logout named it
         self.lock = threading.Lock()
         self._meta: dict | None = None
         self._keys: tuple[KeySet, float] | None = None
@@ -249,9 +250,14 @@ class OrgLogin:
         session = self._sign_in(claims)
         sid = claims.get("sid")
         sid = sid if isinstance(sid, str) and sid else None
+        subject, issued = str(claims["sub"]), claims.get("iat")
         with self.lock:
             self._prune()
-            ended = sid is not None and sid in self.ended_sids
+            # A logout that landed while this sign-in was finishing: by its sid, or by its sub for a token issued
+            # no later than the logout (Back-Channel Logout 1.0, 2.4: a logout token may name either or both).
+            ended = (sid is not None and sid in self.ended_sids) or (
+                subject in self.ended_subs and isinstance(issued, (int, float))
+                and issued <= self.ended_subs[subject])
             if not ended:
                 self.signed_in[_digest(session)] = (tokens["id_token"], sid)
         if ended:  # the issuer ended this session while the sign-in was finishing
@@ -263,11 +269,17 @@ class OrgLogin:
         """Keep only entries whose session is still live in accounts (called with self.lock held)."""
         at = self.clock()
         self.ended_sids = {k: v for k, v in self.ended_sids.items() if v > at - LOGOUT_MAX_AGE - LEEWAY}
+        self.ended_subs = {k: v for k, v in self.ended_subs.items() if v > at - LOGOUT_MAX_AGE - LEEWAY}
         if not self.signed_in:
             return
-        generations = dict(self.accounts._all("SELECT id, generation FROM accounts"))
         with self.accounts.lock:
-            sessions = dict(self.accounts.sessions)
+            sessions = {k: self.accounts.sessions[k] for k in self.signed_in if k in self.accounts.sessions}
+        ids = sorted({s[1] for s in sessions.values()})
+        generations: dict[str, int] = {}
+        for start in range(0, len(ids), 500):  # only the accounts held entries point to, in bounded queries
+            chunk = ids[start:start + 500]
+            generations.update(self.accounts._all(
+                f"SELECT id, generation FROM accounts WHERE id IN ({','.join('?' * len(chunk))})", *chunk))
         self.signed_in = {k: v for k, v in self.signed_in.items()
                           if (s := sessions.get(k)) and s[0] > at and generations.get(s[1]) == s[2]}
 
@@ -391,6 +403,10 @@ class OrgLogin:
             return len(ended)
         row = self.accounts._one("SELECT account FROM identities WHERE issuer = ? AND subject = ?",
                                  self.issuer, str(claims["sub"]))
+        with self.lock:
+            self.ended_subs[str(claims["sub"])] = at
+            if isinstance(sid, str) and sid:
+                self.ended_sids[sid] = at
         if not row:
             return 0
         with self.accounts.lock:

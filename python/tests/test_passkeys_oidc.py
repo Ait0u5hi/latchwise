@@ -297,12 +297,21 @@ class OidcTests(Base):
         self.org.backchannel_logout(self.issuer.logout_token("u-1"))
         self.assertEqual(self.org.signed_in, {})  # a logout by sub takes every held token of that person
 
-    def test_a_sid_logout_during_a_sign_in_is_not_lost(self) -> None:
-        self.org.backchannel_logout(self.issuer.logout_token(None, sid="idp-9"))
-        url, binding = self.org.begin()
-        query = self.issuer.log_in(url, "u-1", ["all"], sid="idp-9")
-        self.assertEqual(self.status(self.org.finish, query, binding), 401)
-        self.assertEqual(self.org.signed_in, {})
+    def test_a_logout_during_a_sign_in_is_not_lost(self) -> None:
+        self.sign_in(sub="u-1")  # the account exists, so a logout by sub finds it
+        for token in (self.issuer.logout_token(None, sid="idp-9"), self.issuer.logout_token("u-1"),
+                      self.issuer.logout_token("u-1", sid="idp-9")):
+            with self.subTest(sub="sub" if "sub" in self.org._decode(token) else "sid only"):
+                url, binding = self.org.begin()
+                query = self.issuer.log_in(url, "u-1", ["all"], sid="idp-9")  # signed in at the issuer
+                self.org.backchannel_logout(token)                          # the issuer logs out
+                before = set(self.acc.sessions)
+                self.assertEqual(self.status(self.org.finish, query, binding), 401)
+                self.assertEqual(set(self.acc.sessions) - before, set())    # no session left from it
+                self.assertFalse([v for v in self.org.signed_in.values() if v[1] == "idp-9"])
+                self.clock.now += 1
+        self.clock.now += 700  # after the window, a new sign-in with a later token works
+        self.assertIsNotNone(self.acc.who(f"session={self.sign_in(sub='u-1', sid='idp-10')}"))
 
     def test_a_logout_token_needs_an_expiry(self) -> None:
         self.sign_in()
