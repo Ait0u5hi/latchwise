@@ -278,8 +278,9 @@ class OrgLogin:
         generations: dict[str, int] = {}
         for start in range(0, len(ids), 500):  # only the accounts held entries point to, in bounded queries
             chunk = ids[start:start + 500]
+            marks = ",".join("?" * len(chunk))  # placeholders only: the ids are bound, never written into the SQL
             generations.update(self.accounts._all(
-                f"SELECT id, generation FROM accounts WHERE id IN ({','.join('?' * len(chunk))})", *chunk))
+                f"SELECT id, generation FROM accounts WHERE id IN ({marks})", *chunk))  # noqa: S608
         self.signed_in = {k: v for k, v in self.signed_in.items()
                           if (s := sessions.get(k)) and s[0] > at and generations.get(s[1]) == s[2]}
 
