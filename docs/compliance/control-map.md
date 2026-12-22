@@ -18,20 +18,21 @@ reviewer checks by hand) or `-`. Status:
 
 - **Met**: latchwise does it and a test or check backs it.
 - **Partly**: latchwise does part of it; the line says what is missing.
+- **Not met**: latchwise does it in a way that falls short of the line; the line says how.
 - **App's job**: the app around latchwise must do it, for example HTTPS or the screens.
 - **Not covered**: latchwise does not do it, so an app that needs it must add it.
 - **N/A**: does not apply to a sign-in library, with the reason.
 
 ## Summary
 
-| Chapter | Met | Partly | App's job | Not covered | N/A | Total |
-| --- | --- | --- | --- | --- | --- | --- |
-| ASVS V6 Authentication | 16 | 11 | 3 | 8 | 9 | 47 |
-| ASVS V7 Session Management | 8 | 8 | 1 | 2 | 0 | 19 |
-| ASVS V8 Authorization | 3 | 4 | 4 | 1 | 1 | 13 |
-| ASVS V10 OAuth and OIDC | 6 | 3 | 0 | 0 | 5 | 14 |
-| NIST SP 800-63B-4 | 20 | 11 | 3 | 8 | 0 | 42 |
-| All | 53 | 37 | 11 | 19 | 15 | 135 |
+| Chapter | Met | Partly | Not met | App's job | Not covered | N/A | Total |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| ASVS V6 Authentication | 15 | 10 | 2 | 3 | 8 | 9 | 47 |
+| ASVS V7 Session Management | 6 | 10 | 0 | 1 | 2 | 0 | 19 |
+| ASVS V8 Authorization | 3 | 4 | 0 | 4 | 1 | 1 | 13 |
+| ASVS V10 OAuth and OIDC | 6 | 3 | 0 | 0 | 0 | 5 | 14 |
+| NIST SP 800-63B-4 | 18 | 12 | 1 | 3 | 8 | 0 | 42 |
+| All | 48 | 39 | 3 | 11 | 19 | 15 | 135 |
 
 Rows that cover a range of ASVS ids (for example 10.3.1 to 10.3.5) count as one.
 
@@ -56,7 +57,7 @@ Rows that cover a range of ASVS ids (for example 10.3.1 to 10.3.5) count as one.
 | ASVS 6.2.5 | Any composition allowed, no character-type rules. | SI-5 | `python/tests/test_app_gate.py::PasswordTest::test_floor_is_fifteen` | Met |
 | ASVS 6.2.6 | Password fields use type=password. | - | - | App's job: the app draws the screen. |
 | ASVS 6.2.7 | Paste, browser helpers and password managers are allowed. | - | - | App's job: the app draws the screen. |
-| ASVS 6.2.8 | Verify the password as received, no truncation or case change. | SI-5 | `python/tests/test_app_gate.py::PasswordTest::test_same_password_in_another_unicode_form_matches`; `python/tests/test_app_gate.py::PasswordTest::test_password_set_before_normalizing_still_matches` | Met: only NFKC normalization is applied, which NIST allows. |
+| ASVS 6.2.8 | Verify the password as received, no truncation or case change. | SI-5 | `python/tests/test_app_gate.py::PasswordTest::test_same_password_in_another_unicode_form_matches`; `python/tests/test_app_gate.py::PasswordTest::test_password_set_before_normalizing_still_matches` | Partly: NFKC normalization is applied before hashing, a stated deviation; ASVS asks for the password exactly as received, NIST 800-63B-4 allows it |
 | ASVS 6.2.9 | Passwords of 64 characters or more are allowed. | SI-5 | `python/tests/test_app_gate.py::PasswordTest::test_floor_is_fifteen` | Met: up to 256 characters. |
 | ASVS 6.2.10 | A password stays valid until compromised or changed by the user; no forced rotation. | SI-5 | - | Partly: no expiry exists in the code, but no test asserts it. |
 | ASVS 6.2.11 | Use the documented context word list to refuse guessable passwords. | - | - | Not covered |
@@ -81,7 +82,7 @@ Rows that cover a range of ASVS ids (for example 10.3.1 to 10.3.5) count as one.
 | --- | --- | --- | --- | --- |
 | ASVS 6.4.1 | Initial passwords and activation codes are random, short-lived or one-use, and never become the long-term password. | SI-4, SI-19 | `python/tests/test_accounts.py::SetupAndSignIn::test_setup_code_is_one_time_and_counted`; `python/tests/test_accounts.py::Recovery::test_links_expire` | Met: links, not passwords, are issued. |
 | ASVS 6.4.2 | No password hints or secret questions. | - | - | Partly: the feature does not exist, but no test asserts it. |
-| ASVS 6.4.3 | Password reset is secure and does not bypass MFA. | SI-19 | `python/tests/test_accounts.py::Recovery::test_reset_link_ends_sessions_and_old_password`; `python/tests/test_passkeys_oidc.py::PasskeyTests::test_a_reset_removes_passkeys` | Partly: a reset link ends all sessions, but it then removes the account's passkeys, so a link holder is not stopped by them. |
+| ASVS 6.4.3 | Password reset is secure and does not bypass MFA. | SI-19 | `python/tests/test_accounts.py::Recovery::test_reset_link_ends_sessions_and_old_password`; `python/tests/test_passkeys_oidc.py::PasskeyTests::test_a_reset_removes_passkeys` | Not met: a reset link ends all sessions but then removes the account's passkeys, so a link holder is not stopped by them |
 | ASVS 6.4.4 | A lost MFA factor needs identity proofing as strong as enrollment. | SI-19 | - | App's job: an admin decides who gets a reset link. |
 | ASVS 6.4.5 | Send renewal reminders for expiring factors. | SI-16 | - | Not covered: agent keys expire (90 days by default) with no reminder. |
 | ASVS 6.4.6 | Admins can start a reset but cannot choose the user's password. | SI-19 | `python/tests/test_accounts.py::Recovery::test_reset_link_ends_sessions_and_old_password` | Met |
@@ -91,7 +92,7 @@ Rows that cover a range of ASVS ids (for example 10.3.1 to 10.3.5) count as one.
 | Control | What it asks | latchwise rule(s) | Evidence | Status |
 | --- | --- | --- | --- | --- |
 | ASVS 6.5.1 | Lookup secrets, OOB codes and TOTP work only once. | SI-19 | `python/tests/test_accounts.py::Recovery::test_backup_code_works_once` | Met: only backup codes (lookup secrets) exist; no OOB or TOTP. |
-| ASVS 6.5.2 | Lookup secrets under 112 bits are stored with a salted password-storage hash. | SI-19 | - | Partly: backup codes are stored as a plain SHA-256 digest with no salt, which does not meet this line. |
+| ASVS 6.5.2 | Lookup secrets under 112 bits are stored with a salted password-storage hash. | SI-19 | - | Not met: backup codes are stored as a plain SHA-256 digest with no salt |
 | ASVS 6.5.3 | Lookup secrets and OOB codes come from a CSPRNG. | SI-19 | - | Partly: the code uses Python's secrets module, but no test or review mark covers it. |
 | ASVS 6.5.4 | Lookup secrets have at least 20 bits of entropy. | SI-19 | - | Partly: 12 characters from 31 symbols is about 59 bits by the constants in accounts.py; no test asserts it. |
 | ASVS 6.5.5 | OOB codes live at most 10 minutes; TOTP 30 seconds. | - | - | N/A: no OOB or TOTP (setup and reset links last 24 hours). |
@@ -156,7 +157,7 @@ Rows that cover a range of ASVS ids (for example 10.3.1 to 10.3.5) count as one.
 | --- | --- | --- | --- | --- |
 | ASVS 7.4.1 | After logout or expiry the session cannot be used again. | SI-10 | conformance check SI-10; `python/tests/test_accounts.py::SetupAndSignIn::test_sign_out_ends_the_session`; `python/tests/test_accounts.py::SetupAndSignIn::test_session_expires` | Met |
 | ASVS 7.4.2 | All sessions end when an account is disabled or deleted. | SI-23 | `python/tests/test_accounts.py::DeleteExportAudit::test_delete_ends_sessions_and_export_holds_no_secrets`; `python/tests/test_accounts.py::ReviewFindings::test_removed_admin_leaves_nothing_working` | Met: there is no "disabled" state; deleting or stripping access ends sessions. |
-| ASVS 7.4.3 | Offer to end other sessions after a credential change. | SI-6 | `python/tests/test_accounts.py::Recovery::test_change_password_ends_other_sessions`; `python/tests/test_accounts.py::FreshAndWipe::test_password_change_and_reset_revoke_what_a_thief_added` | Met: a password change or reset always ends them, with no option. |
+| ASVS 7.4.3 | Offer to end other sessions after a credential change. | SI-6 | `python/tests/test_accounts.py::Recovery::test_change_password_ends_other_sessions`; `python/tests/test_accounts.py::FreshAndWipe::test_password_change_and_reset_revoke_what_a_thief_added` | Partly: a password change or reset ends the other sessions; removing a passkey or renewing backup codes does not |
 | ASVS 7.4.4 | Logout is easy to reach on every page that needs sign-in. | SI-10 | - | App's job: the app draws the screen; latchwise gives the sign-out call. |
 | ASVS 7.4.5 | Admins can end sessions of one user or of all users. | SI-19, SI-23 | `python/tests/test_accounts.py::Recovery::test_reset_link_ends_sessions_and_old_password` | Partly: a reset, role change or delete ends one person's sessions; there is no direct "end sessions" call and none for all users. |
 
@@ -164,7 +165,7 @@ Rows that cover a range of ASVS ids (for example 10.3.1 to 10.3.5) count as one.
 
 | Control | What it asks | latchwise rule(s) | Evidence | Status |
 | --- | --- | --- | --- | --- |
-| ASVS 7.5.1 | Full reauthentication before changing sensitive authentication attributes. | SI-16, SI-18 | `python/tests/test_accounts.py::FreshAndWipe::test_keys_and_backup_codes_need_a_fresh_sign_in`; `python/tests/test_passkeys_oidc.py::PasskeyTests::test_adding_a_passkey_needs_a_fresh_sign_in` | Met: a sign-in within 10 minutes; a password change needs the old password. |
+| ASVS 7.5.1 | Full reauthentication before changing sensitive authentication attributes. | SI-16, SI-18 | `python/tests/test_accounts.py::FreshAndWipe::test_keys_and_backup_codes_need_a_fresh_sign_in`; `python/tests/test_passkeys_oidc.py::PasskeyTests::test_adding_a_passkey_needs_a_fresh_sign_in` | Partly: adding a key, passkey or backup codes needs a sign-in within 10 minutes, which is not full reauthentication; removing a passkey needs none; a password change needs the old password |
 | ASVS 7.5.2 | Users can view and end their active sessions. | - | - | Not covered: no session list. |
 | ASVS 7.5.3 | Extra authentication before highly sensitive operations. | SI-21 | `python/tests/test_accounts.py::FreshAndWipe::test_keys_and_backup_codes_need_a_fresh_sign_in` | Partly: the fresh sign-in guards new credentials only; admin actions such as deleting an account do not ask again. |
 
@@ -284,8 +285,8 @@ Rows that cover a range of ASVS ids (for example 10.3.1 to 10.3.5) count as one.
 | Control | What it asks | latchwise rule(s) | Evidence | Status |
 | --- | --- | --- | --- | --- |
 | NIST 3.1.2.2 single use | A look-up secret works once. | SI-19 | `python/tests/test_accounts.py::Recovery::test_backup_code_works_once` | Met |
-| NIST 3.1.2.2 storage | Store hashed; below 112 bits use a salted password hashing scheme. | SI-19 | - | Partly: SHA-256 digest with no salt. |
-| NIST 3.1.2.2 rate limit | Rate limit failed attempts. | SI-7 | `python/tests/test_accounts.py::SetupAndSignIn::test_guess_limit_covers_the_product` | Met |
+| NIST 3.1.2.2 storage | Store hashed; below 112 bits use a salted password hashing scheme. | SI-19 | - | Not met: SHA-256 digest with no salt |
+| NIST 3.1.2.2 rate limit | Rate limit failed attempts. | SI-7 | `python/tests/test_accounts.py::SetupAndSignIn::test_guess_limit_covers_the_product` | Partly: one limit for the whole app (5 a minute, 30 an hour); no count of consecutive failures per account |
 
 ### Sections 3.1.6 and 3.1.7 Cryptographic authentication, 3.1.7.4 syncable authenticators (passkeys)
 
@@ -298,7 +299,7 @@ Rows that cover a range of ASVS ids (for example 10.3.1 to 10.3.5) count as one.
 
 | Control | What it asks | latchwise rule(s) | Evidence | Status |
 | --- | --- | --- | --- | --- |
-| NIST 3.2.2 Rate Limiting | No more than 100 consecutive failures per account before the authenticator is disabled. | SI-7 | conformance check SI-7; `python/tests/test_accounts.py::SetupAndSignIn::test_guess_limit_covers_the_product`; `python/tests/test_accounts.py::SetupAndSignIn::test_parallel_guesses_are_counted`; `python/tests/test_app_gate.py::GateTest::test_right_password_does_not_use_up_a_try` | Met: 5 a minute and 30 an hour for the whole app, stricter than 100. |
+| NIST 3.2.2 Rate Limiting | No more than 100 consecutive failures per account before the authenticator is disabled. | SI-7 | conformance check SI-7; `python/tests/test_accounts.py::SetupAndSignIn::test_guess_limit_covers_the_product`; `python/tests/test_accounts.py::SetupAndSignIn::test_parallel_guesses_are_counted`; `python/tests/test_app_gate.py::GateTest::test_right_password_does_not_use_up_a_try` | Partly: one limit for the whole app (5 a minute, 30 an hour) slows guessing, but nothing counts consecutive failures per account or disables the authenticator after 100 |
 | NIST 3.2.5 Phishing Resistance | Resist an impostor verifier; name binding is accepted. | SI-18 | `python/tests/test_passkeys_oidc.py::PasskeyTests::test_other_origin_and_no_user_verification_refused` | Met: WebAuthn binds to the app's host name; a password alone is not phishing-resistant. |
 | NIST 3.2.7 Replay Resistance | A recorded authentication message cannot be replayed. | SI-18 | `python/tests/test_passkeys_oidc.py::PasskeyTests::test_replayed_answer_refused`; `python/tests/test_passkeys_oidc.py::PasskeyTests::test_replay_refused_without_a_counter`; `python/tests/test_passkeys_oidc.py::PasskeyTests::test_cloned_counter_refused` | Met for passkeys; passwords are not replay-resistant by nature. |
 | NIST 3.2.8 Authentication Intent | Each authentication needs an explicit user action. | SI-18 | `python/tests/test_passkeys_oidc.py::PasskeyTests::test_other_origin_and_no_user_verification_refused` | Partly: user verification is required; the presence flag is left to the library and untested. |
