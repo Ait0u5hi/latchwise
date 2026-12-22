@@ -32,7 +32,8 @@ org = OrgLogin(accounts, issuer="https://login.example.com/app", client_id="my-a
                roles={"app-admins": "admin", "engineering": "editor", "everyone": "viewer"})
 url, binding = org.begin()                 # send the browser to url; set binding as a short SameSite=Lax cookie
 session = org.finish(query, binding)       # on the callback; refuses a callback from another browser
-org.backchannel_logout(logout_token)       # a POST from the issuer: ends that person's sessions here (by sub)
+url = org.sign_out(cookie_header, "https://app.example.com/")  # on POST /api/signout (below)
+org.backchannel_logout(logout_token)       # a POST from the issuer: ends sessions here (by sub or by sid)
 ```
 
 - The code flow runs on the server with PKCE (S256), `state` and `nonce`. joserfc checks the ID token's signature,
@@ -40,7 +41,17 @@ org.backchannel_logout(logout_token)       # a POST from the issuer: ends that p
 - Accounts are keyed on (issuer, `sub`), never on email, and made at first sign-in.
 - The role comes from the groups claim at every sign-in, through the same guards as an admin's change. With no group
   mapped, the sign-in is refused and the account's sessions and keys end.
-- `end_session_url()` signs the person out at the issuer too.
+- **Sign-out reaches the issuer.** Call `org.sign_out()` from the sign-out route instead of `accounts.sign_out()`:
+  it ends the session here and, for a session the issuer signed in, returns the issuer's sign-out URL with the
+  session's ID token as `id_token_hint` (Okta refuses a sign-out without it). Send that URL back, for example
+  `{"signed_in": false, "then": url}`, and have the page go there. It is `None` for any other session, or when the
+  issuer has no end-session endpoint (Google has none), and then signing out here is all there is. Pass a fixed
+  return address from your configuration, never one from the request, and register it at the issuer as a
+  post-logout redirect URI. The URL carries the ID token as the hint, so never log it.
+- The ID token is held in memory beside its session for that hint, never written down, and goes with the session
+  however it ends. It is held per process, like the sessions themselves.
+- Every way a session ends here (sign-out, back-channel logout by `sub` or by `sid`) makes `accounts.who()` answer
+  `None` for its cookie at once, so a held-open connection that checks `who()` again every few seconds closes too.
 - `read_secret("NAME")` reads the client secret from the file named in `NAME_FILE` (which must be 0600) or from
   `NAME` (SI-25).
 

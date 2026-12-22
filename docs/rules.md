@@ -102,10 +102,14 @@ The hard parts come from these libraries; latchwise writes only the rules around
   `state` and `nonce`, and lets the library check the ID token's signature, issuer, audience and expiry. An account
   is keyed on the pair (issuer, `sub`), never on email alone; it is made at first sign-in. A configured table maps
   the `groups` claim to the app's roles (SI-21); with no match the account gets no role. Sign-out also ends the
-  session at the issuer when it offers an end-session endpoint, and the app accepts back-channel logout when the
-  issuer sends it.
+  session at the issuer when it offers an end-session endpoint (OpenID Connect RP-Initiated Logout 1.0, with the
+  session's ID token as `id_token_hint`), and the app accepts back-channel logout when the issuer sends it, by `sub`
+  (every session of that person) or by `sid` (the sessions that issuer session signed in).
 - **SI-15** Tokens from a sign-in never reach the browser: the app keeps them server-side and gives the browser only
-  its own session cookie (RFC 9700).
+  its own session cookie (RFC 9700). The access token is dropped after sign-in; the ID token is kept only in memory,
+  beside its session and never written down, as the hint the issuer's sign-out needs, and goes when the session does.
+  The one exception is that hint: at sign-out it rides in the redirect to the issuer's end-session endpoint, as
+  OpenID Connect RP-Initiated Logout 1.0 defines, and the app never logs that URL.
 
 ## Roles, audit and personal data
 

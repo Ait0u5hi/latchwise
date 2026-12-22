@@ -7,6 +7,7 @@ import json
 import shutil
 import tempfile
 import unittest
+import urllib.parse
 from pathlib import Path
 
 import _paths  # noqa: F401
@@ -245,6 +246,76 @@ class OidcTests(Base):
         org = OrgLogin(self.acc, ISSUER, "product", self.issuer.client_secret, self.issuer.redirect_uri,
                        roles={"all": "viewer"}, fetch=self.issuer.fetch)
         self.assertIsNone(org.end_session_url())
+
+    def test_sign_out_ends_the_issuer_session_with_the_id_token_as_hint(self) -> None:
+        session = self.sign_in()
+        url = self.org.sign_out(f"session={session}", "https://product.test/")
+        self.assertIsNone(self.acc.who(f"session={session}"))
+        query = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(url).query))
+        self.assertTrue(url.startswith(ISSUER + "/logout?"))
+        self.assertEqual(query["client_id"], "product")
+        self.assertEqual(query["post_logout_redirect_uri"], "https://product.test/")
+        self.assertEqual(self.org._decode(query["id_token_hint"])["sub"], "u-1")
+        self.assertIsNone(self.org.sign_out(f"session={session}"))  # the hint went with the session
+        self.assertNotIn(query["id_token_hint"], (self.dir / "audit.log").read_text())
+
+    def test_sign_out_of_another_session_gives_no_issuer_url(self) -> None:
+        ada = self.admin()
+        local = self.acc.session_for(ada.id, "password")
+        self.assertIsNone(self.org.sign_out(f"session={local}"))
+        self.assertIsNone(self.acc.who(f"session={local}"))
+        self.assertIsNone(self.org.sign_out(None))
+
+    def test_sign_out_without_an_issuer_endpoint_still_ends_the_session(self) -> None:
+        session = self.sign_in()
+        self.issuer.end_session = False
+        self.org._meta = None
+        self.assertIsNone(self.org.sign_out(f"session={session}"))
+        self.assertIsNone(self.acc.who(f"session={session}"))
+
+    def test_backchannel_logout_by_sid_ends_only_that_session(self) -> None:
+        here = self.sign_in(sid="idp-session-1")
+        there = self.sign_in(sid="idp-session-2")
+        token = self.issuer.logout_token(None, sid="idp-session-1")
+        self.assertEqual(self.org.backchannel_logout(token), 1)
+        self.assertIsNone(self.acc.who(f"session={here}"))
+        self.assertIsNotNone(self.acc.who(f"session={there}"))
+        self.assertEqual(self.org.backchannel_logout(self.issuer.logout_token(None, sid="unknown")), 0)
+        self.assertEqual(self.status(self.org.backchannel_logout, self.issuer.logout_token(None)), 400)
+
+    def test_held_id_tokens_go_with_their_sessions(self) -> None:
+        sessions = []
+        for _ in range(40):  # past the 32 sessions one account may have
+            sessions.append(self.sign_in())
+            self.clock.now += 1
+        self.assertIsNone(self.acc.who(f"session={sessions[0]}"))
+        self.assertIsNone(self.org.sign_out(f"session={sessions[0]}"))  # its token went when it was pushed out
+        self.assertLessEqual(len(self.org.signed_in), 32)
+        self.assertIsNotNone(self.org.sign_out(f"session={sessions[-1]}"))
+        self.acc.sign_out(f"session={sessions[-2]}")  # ended without the org's sign-out
+        self.assertIsNone(self.org.sign_out(f"session={sessions[-2]}"))
+        self.org.backchannel_logout(self.issuer.logout_token("u-1"))
+        self.assertEqual(self.org.signed_in, {})  # a logout by sub takes every held token of that person
+
+    def test_a_logout_during_a_sign_in_is_not_lost(self) -> None:
+        self.sign_in(sub="u-1")  # the account exists, so a logout by sub finds it
+        for token in (self.issuer.logout_token(None, sid="idp-9"), self.issuer.logout_token("u-1"),
+                      self.issuer.logout_token("u-1", sid="idp-9")):
+            with self.subTest(sub="sub" if "sub" in self.org._decode(token) else "sid only"):
+                url, binding = self.org.begin()
+                query = self.issuer.log_in(url, "u-1", ["all"], sid="idp-9")  # signed in at the issuer
+                self.org.backchannel_logout(token)                          # the issuer logs out
+                before = set(self.acc.sessions)
+                self.assertEqual(self.status(self.org.finish, query, binding), 401)
+                self.assertEqual(set(self.acc.sessions) - before, set())    # no session left from it
+                self.assertFalse([v for v in self.org.signed_in.values() if v[1] == "idp-9"])
+                self.clock.now += 1
+        self.clock.now += 700  # after the window, a new sign-in with a later token works
+        self.assertIsNotNone(self.acc.who(f"session={self.sign_in(sub='u-1', sid='idp-10')}"))
+
+    def test_a_logout_token_needs_an_expiry(self) -> None:
+        self.sign_in()
+        self.assertEqual(self.status(self.org.backchannel_logout, self.issuer.logout_token("u-1", exp=None)), 400)
 
     def test_oidc_accounts_have_no_password(self) -> None:
         self.sign_in(preferred_username="grace")
