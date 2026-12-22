@@ -5,7 +5,7 @@ This is a map of a code library, not a certification. It shows which latchwise r
 V8 and V10) and of [NIST SP 800-63B-4](https://pages.nist.gov/800-63-4/sp800-63b.html) (the sections a verifier or
 relying party meets), and which test backs each claim. Nothing here says an app that copies latchwise passes an audit:
 the app around the library (HTTPS, screens, its own data rules) carries many of these controls, and a test that
-passes on the library does not prove the app is wired right. The map was made at latchwise commit `e64beb8`. The rules
+passes on the library does not prove the app is wired right. The map was made at latchwise commit `86f016f`. The rules
 are in [rules.md](../rules.md); the conformance check is described in [conformance.md](../conformance.md).
 
 ASVS rows use the requirement ids as the standard gives them; the second column is a short paraphrase, not the
@@ -27,12 +27,12 @@ reviewer checks by hand) or `-`. Status:
 
 | Chapter | Met | Partly | Not met | App's job | Not covered | N/A | Total |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| ASVS V6 Authentication | 15 | 10 | 2 | 3 | 8 | 9 | 47 |
+| ASVS V6 Authentication | 14 | 11 | 2 | 3 | 8 | 9 | 47 |
 | ASVS V7 Session Management | 6 | 10 | 0 | 1 | 2 | 0 | 19 |
-| ASVS V8 Authorization | 3 | 4 | 0 | 4 | 1 | 1 | 13 |
-| ASVS V10 OAuth and OIDC | 6 | 3 | 0 | 0 | 0 | 5 | 14 |
-| NIST SP 800-63B-4 | 17 | 13 | 1 | 3 | 8 | 0 | 42 |
-| All | 47 | 40 | 3 | 11 | 19 | 15 | 135 |
+| ASVS V8 Authorization | 2 | 5 | 0 | 4 | 1 | 1 | 13 |
+| ASVS V10 OAuth and OIDC | 5 | 4 | 0 | 0 | 0 | 5 | 14 |
+| NIST SP 800-63B-4 | 16 | 14 | 1 | 3 | 8 | 0 | 42 |
+| All | 43 | 44 | 3 | 11 | 19 | 15 | 135 |
 
 Rows that cover a range of ASVS ids (for example 10.3.1 to 10.3.5) count as one.
 
@@ -54,7 +54,7 @@ Rows that cover a range of ASVS ids (for example 10.3.1 to 10.3.5) count as one.
 | ASVS 6.2.2 | Users can change their password. | SI-5, SI-6 | `python/tests/test_accounts.py::Recovery::test_change_password_ends_other_sessions` | Met |
 | ASVS 6.2.3 | Changing a password needs the current and the new one. | SI-6 | `python/tests/test_accounts.py::Recovery::test_change_password_ends_other_sessions` | Met |
 | ASVS 6.2.4 | New passwords are checked against at least the top 3000 passwords. | - | - | Not covered: no blocklist. |
-| ASVS 6.2.5 | Any composition allowed, no character-type rules. | SI-5 | `python/tests/test_app_gate.py::PasswordTest::test_floor_is_fifteen` | Met |
+| ASVS 6.2.5 | Any composition allowed, no character-type rules. | SI-5 | `python/tests/test_app_gate.py::PasswordTest::test_floor_is_fifteen` | Met: no character-type rules; only control characters are refused, so a password stays one line of printable text. |
 | ASVS 6.2.6 | Password fields use type=password. | - | - | App's job: the app draws the screen. |
 | ASVS 6.2.7 | Paste, browser helpers and password managers are allowed. | - | - | App's job: the app draws the screen. |
 | ASVS 6.2.8 | Verify the password as received, no truncation or case change. | SI-5 | `python/tests/test_app_gate.py::PasswordTest::test_same_password_in_another_unicode_form_matches`; `python/tests/test_app_gate.py::PasswordTest::test_password_set_before_normalizing_still_matches` | Partly: NFKC normalization is applied before hashing, a stated deviation; ASVS asks for the password exactly as received, NIST 800-63B-4 allows it |
@@ -114,7 +114,7 @@ Rows that cover a range of ASVS ids (for example 10.3.1 to 10.3.5) count as one.
 | Control | What it asks | latchwise rule(s) | Evidence | Status |
 | --- | --- | --- | --- | --- |
 | ASVS 6.7.1 | Stored keys that verify cryptographic assertions are protected from change. | SI-6, SI-18 | `python/tests/test_accounts.py::SetupAndSignIn::test_files_are_private` | Met: passkey public keys live in the private account file. |
-| ASVS 6.7.2 | Challenge nonce is at least 64 bits and unique. | SI-18 | `python/tests/test_passkeys_oidc.py::PasskeyTests::test_replayed_answer_refused`; `python/tests/test_passkeys_oidc.py::PasskeyTests::test_challenge_expires_and_registration_is_per_account` | Met: challenges come from the WebAuthn library and work once. |
+| ASVS 6.7.2 | Challenge nonce is at least 64 bits and unique. | SI-18 | `python/tests/test_passkeys_oidc.py::PasskeyTests::test_replayed_answer_refused`; `python/tests/test_passkeys_oidc.py::PasskeyTests::test_challenge_expires_and_registration_is_per_account` | Partly: challenges come from the WebAuthn library and work once; no test checks their length. |
 
 ### V6.8 Authentication with an Identity Provider
 
@@ -191,7 +191,7 @@ Rows that cover a range of ASVS ids (for example 10.3.1 to 10.3.5) count as one.
 
 | Control | What it asks | latchwise rule(s) | Evidence | Status |
 | --- | --- | --- | --- | --- |
-| ASVS 8.2.1 | Function-level access only for consumers with explicit permission. | SI-21 | `python/tests/test_accounts.py::Roles::test_roles_gate_actions`; review | Met: a route with no role named refuses everyone. |
+| ASVS 8.2.1 | Function-level access only for consumers with explicit permission. | SI-21 | `python/tests/test_accounts.py::Roles::test_roles_gate_actions`; review | Partly: `require()` refuses an account without the named role; that a route with no role named refuses everyone is the app's rule (SI-21), since latchwise has no router. |
 | ASVS 8.2.2 | Data-specific access guards against IDOR and BOLA. | SI-21 | `python/tests/test_accounts.py::ReviewFindings::test_no_key_for_another_person`; `python/tests/test_passkeys_oidc.py::PasskeyTests::test_an_agent_key_cannot_manage_others_passkeys` | App's job: latchwise guards its own account objects; the app's data is the app's. |
 | ASVS 8.2.3 | Field-level access guards against BOPLA. | - | - | App's job |
 | ASVS 8.2.4 | Adaptive controls from time, place, IP or device. | - | - | Not covered: only the fixed SI-1 and SI-14 checks exist. |
@@ -217,7 +217,7 @@ Rows that cover a range of ASVS ids (for example 10.3.1 to 10.3.5) count as one.
 
 | Control | What it asks | latchwise rule(s) | Evidence | Status |
 | --- | --- | --- | --- | --- |
-| ASVS 10.1.1 | Tokens go only to components that need them. | SI-15 | `python/tests/test_passkeys_oidc.py::OidcTests::test_no_token_reaches_the_result_or_the_log` | Met: tokens stay on the server. |
+| ASVS 10.1.1 | Tokens go only to components that need them. | SI-15 | `python/tests/test_passkeys_oidc.py::OidcTests::test_no_token_reaches_the_result_or_the_log`; `python/tests/test_passkeys_oidc.py::OidcTests::test_sign_out_ends_the_issuer_session_with_the_id_token_as_hint` | Partly: access tokens are dropped after sign-in and never reach the browser; the ID token is kept in memory beside its session and goes through the browser to the issuer once, as `id_token_hint` at sign-out, as OpenID Connect RP-Initiated Logout 1.0 asks. |
 | ASVS 10.1.2 | Accept authorization responses only from a flow begun by the same user agent. | SI-20 | `python/tests/test_passkeys_oidc.py::OidcTests::test_callback_from_another_browser_is_refused`; `python/tests/test_passkeys_oidc.py::OidcTests::test_state_is_single_use_and_must_match` | Met |
 
 ### V10.2 OAuth Client
@@ -248,7 +248,7 @@ Rows that cover a range of ASVS ids (for example 10.3.1 to 10.3.5) count as one.
 | ASVS 10.5.2 | Identify the user by a non-reassignable claim such as sub. | SI-20 | `python/tests/test_passkeys_oidc.py::OidcTests::test_first_sign_in_makes_an_account_keyed_on_issuer_and_sub` | Met |
 | ASVS 10.5.3 | Reject server metadata whose issuer differs from the configured issuer. | SI-20 | `python/tests/test_passkeys_oidc.py::OidcTests::test_insecure_issuer_refused` | Partly: the code compares the metadata issuer, but no test feeds a mismatching one. |
 | ASVS 10.5.4 | The ID Token audience equals the client_id. | SI-20 | `python/tests/test_passkeys_oidc.py::OidcTests::test_token_faults_are_refused`; `python/tests/test_passkeys_oidc.py::OidcTests::test_azp_for_another_party_refused` | Met |
-| ASVS 10.5.5 | Back-channel logout: check type logout+jwt, event claim, no nonce, protect against forced logout. | SI-20 | `python/tests/test_passkeys_oidc.py::OidcTests::test_backchannel_logout_ends_sessions_once`; `python/tests/test_passkeys_oidc.py::OidcTests::test_old_logout_tokens_are_refused` | Partly: event, nonce, age and jti are checked; the token type header is not. |
+| ASVS 10.5.5 | Back-channel logout: check type logout+jwt, event claim, no nonce, protect against forced logout. | SI-20 | `python/tests/test_passkeys_oidc.py::OidcTests::test_backchannel_logout_ends_sessions_once`; `python/tests/test_passkeys_oidc.py::OidcTests::test_old_logout_tokens_are_refused`; `python/tests/test_passkeys_oidc.py::OidcTests::test_a_logout_token_needs_an_expiry`; `python/tests/test_passkeys_oidc.py::OidcTests::test_backchannel_logout_by_sid_ends_only_that_session` | Partly: event, nonce, age, `exp` and jti are checked, and a logout by `sid` ends only the sessions that issuer session signed in; the token type header is not checked. |
 
 ### V10.6 OpenID Provider
 
@@ -292,7 +292,7 @@ Rows that cover a range of ASVS ids (for example 10.3.1 to 10.3.5) count as one.
 
 | Control | What it asks | latchwise rule(s) | Evidence | Status |
 | --- | --- | --- | --- | --- |
-| NIST 3.1.7.2 verifier | Challenge nonce at least 64 bits, unique; check that the activation factor was used. | SI-18 | `python/tests/test_passkeys_oidc.py::PasskeyTests::test_replayed_answer_refused`; `python/tests/test_passkeys_oidc.py::PasskeyTests::test_other_origin_and_no_user_verification_refused` | Met: user verification is required and inspected. |
+| NIST 3.1.7.2 verifier | Challenge nonce at least 64 bits, unique; check that the activation factor was used. | SI-18 | `python/tests/test_passkeys_oidc.py::PasskeyTests::test_replayed_answer_refused`; `python/tests/test_passkeys_oidc.py::PasskeyTests::test_other_origin_and_no_user_verification_refused` | Partly: user verification is required and inspected, and challenges work once; no test checks the challenge length. |
 | NIST 3.1.7.4 and Appendix B | Handle syncable passkeys: inspect UV, optionally use backup flags and attestation. | SI-18 | `python/tests/test_passkeys_oidc.py::PasskeyTests::test_other_origin_and_no_user_verification_refused` | Partly: UV is enforced; the backup-eligible and backup-state flags and attestation are not read. |
 
 ### Section 3.2 General Authenticator Requirements
@@ -341,7 +341,7 @@ Rows that cover a range of ASVS ids (for example 10.3.1 to 10.3.5) count as one.
 | NIST 5.1 logout | Secrets are invalidated at logout; give a way to log off. | SI-10 | conformance check SI-10; `python/tests/test_accounts.py::SetupAndSignIn::test_sign_out_ends_the_session` | Met for the server side; the button is the app's. |
 | NIST 5.1 timeout | Secrets time out as set for the assurance level (2.1.3, 2.2.3, 2.3.3). | SI-9 | `python/tests/test_accounts.py::SetupAndSignIn::test_session_expires` | Partly: a fixed 7-day lifetime fits level 1 (30 days at most) but not 24 hours and 1 hour inactivity at level 2; no inactivity timeout. |
 | NIST 5.1 transport | No fall back from https to http; POSTs carry CSRF protection. | SI-9, SI-12 | conformance check SI-12; conformance check SI-9 | Met: Secure when served over HTTPS, and Origin and Sec-Fetch-Site are checked on each POST. |
-| NIST 5.1.1 Browser Cookies | Secure, minimal scope, HttpOnly, SameSite, opaque value. | SI-9 | conformance check SI-9; conformance check SI-8 | Met: no __Host- prefix. |
-| NIST 5.1.2 Access Tokens | An access token is not proof the person is present. | SI-15, SI-24 | `python/tests/test_passkeys_oidc.py::OidcTests::test_no_token_reaches_the_result_or_the_log` | Partly: tokens are not kept; agent access-token handling (SI-24) is not in the Python code. |
+| NIST 5.1.1 Browser Cookies | Secure, minimal scope, HttpOnly, SameSite, opaque value. | SI-9 | conformance check SI-9; conformance check SI-8 | Met: `HttpOnly`, `SameSite=Strict`, `Path=/` and an opaque value; `Secure` is set when the app says it serves HTTPS (`cookie_header(secure=True)`); the `__Host-` prefix is not used. |
+| NIST 5.1.2 Access Tokens | An access token is not proof the person is present. | SI-15, SI-24 | `python/tests/test_passkeys_oidc.py::OidcTests::test_no_token_reaches_the_result_or_the_log` | Partly: the access token is dropped after sign-in and the ID token is used only as the sign-out hint, never as proof of presence; agent access-token handling (SI-24) is not in the Python code. |
 | NIST 5.2 Reauthentication | Periodic reauthentication by overall and inactivity timeouts. | SI-9 | `python/tests/test_accounts.py::SetupAndSignIn::test_session_expires` | Partly: overall timeout only. |
 | NIST 5.3 Session Monitoring | Optional fraud checks during a session. | - | - | Not covered: optional in NIST. |
