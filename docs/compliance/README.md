@@ -14,7 +14,7 @@ asks for it, and the test that shows it. You use that evidence in your own audit
 | Conformance check | [conformance.md](../conformance.md) | Run it against your own running app: it checks your wiring, not only the library. |
 | OpenSSF Scorecard | [Scorecard workflow](../../.github/workflows/scorecard.yml) | A weekly score of this repository's supply-chain practices, published at [scorecard.dev](https://scorecard.dev/viewer/?uri=github.com/Ait0u5hi/latchwise). |
 | Dependency audit | OSV, dependency review and CodeQL workflows | Every pull request and every week: known advisories in the pinned libraries, new dependencies, and code scanning. |
-| Signed releases | [Release workflow](../../.github/workflows/release.yml) | Each tagged release has the Python files as one archive, its SHA-256, a CycloneDX SBOM of the libraries it runs on, and signed build provenance for the archive and the SBOM (GitHub artifact attestations, signed with Sigstore). The tag must be on main. |
+| Signed releases | [Release workflow](../../.github/workflows/release.yml) | Each tagged release has the Python files as one archive, its SHA-256, a CycloneDX SBOM of the libraries it runs on, and signed build provenance for the archive and the SBOM (GitHub artifact attestations, signed with Sigstore). The workflow checks that the tag's commit is on main. |
 
 ## Check a release before you copy it in
 
@@ -29,9 +29,12 @@ sha256sum -c latchwise-python-v1.0.0.tar.gz.sha256
 ```
 
 The first command shows the archive was built by this repository's release workflow, on a GitHub-hosted runner,
-from the tag you name; the workflow refuses a tag that is not on main. The second shows the SBOM was signed for
-that same archive. The SBOM
-(`.cdx.json`) lists every library the files run on, with exact versions, for your own vulnerability tracking. After
+from the tag you name. The workflow also checks that the tag's commit is on main, but a tag on another branch would
+run that branch's copy of the workflow, which could skip the check. To be sure, check it yourself in a clone:
+`git merge-base --is-ancestor v1.0.0 origin/main`. The second command
+shows the SBOM was signed for that same archive. The SBOM (`.cdx.json`) lists every library the files run on, with
+exact versions, for your own vulnerability tracking. It is made for Linux and the Python on GitHub's `ubuntu-latest`
+runner (CPython 3.12 today); other platforms may pull different wheels. After
 you copy the files in, pin them by hash in your app ([Getting started](../getting-started.md)).
 
 ## Using it in your audit
