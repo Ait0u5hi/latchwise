@@ -7,6 +7,7 @@ import json
 import shutil
 import tempfile
 import unittest
+import urllib.parse
 from pathlib import Path
 
 import _paths  # noqa: F401
@@ -245,6 +246,42 @@ class OidcTests(Base):
         org = OrgLogin(self.acc, ISSUER, "product", self.issuer.client_secret, self.issuer.redirect_uri,
                        roles={"all": "viewer"}, fetch=self.issuer.fetch)
         self.assertIsNone(org.end_session_url())
+
+    def test_sign_out_ends_the_issuer_session_with_the_id_token_as_hint(self) -> None:
+        session = self.sign_in()
+        url = self.org.sign_out(f"session={session}", "https://product.test/")
+        self.assertIsNone(self.acc.who(f"session={session}"))
+        query = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(url).query))
+        self.assertTrue(url.startswith(ISSUER + "/logout?"))
+        self.assertEqual(query["client_id"], "product")
+        self.assertEqual(query["post_logout_redirect_uri"], "https://product.test/")
+        self.assertEqual(self.org._decode(query["id_token_hint"])["sub"], "u-1")
+        self.assertIsNone(self.org.sign_out(f"session={session}"))  # the hint went with the session
+        self.assertNotIn(query["id_token_hint"], (self.dir / "audit.log").read_text())
+
+    def test_sign_out_of_another_session_gives_no_issuer_url(self) -> None:
+        ada = self.admin()
+        local = self.acc.session_for(ada.id, "password")
+        self.assertIsNone(self.org.sign_out(f"session={local}"))
+        self.assertIsNone(self.acc.who(f"session={local}"))
+        self.assertIsNone(self.org.sign_out(None))
+
+    def test_sign_out_without_an_issuer_endpoint_still_ends_the_session(self) -> None:
+        session = self.sign_in()
+        self.issuer.end_session = False
+        self.org._meta = None
+        self.assertIsNone(self.org.sign_out(f"session={session}"))
+        self.assertIsNone(self.acc.who(f"session={session}"))
+
+    def test_backchannel_logout_by_sid_ends_only_that_session(self) -> None:
+        here = self.sign_in(sid="idp-session-1")
+        there = self.sign_in(sid="idp-session-2")
+        token = self.issuer.logout_token(None, sid="idp-session-1")
+        self.assertEqual(self.org.backchannel_logout(token), 1)
+        self.assertIsNone(self.acc.who(f"session={here}"))
+        self.assertIsNotNone(self.acc.who(f"session={there}"))
+        self.assertEqual(self.org.backchannel_logout(self.issuer.logout_token(None, sid="unknown")), 0)
+        self.assertEqual(self.status(self.org.backchannel_logout, self.issuer.logout_token(None)), 400)
 
     def test_oidc_accounts_have_no_password(self) -> None:
         self.sign_in(preferred_username="grace")
