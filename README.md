@@ -15,6 +15,7 @@
 
 <p align="center">
   <a href="https://github.com/Ait0u5hi/latchwise/actions/workflows/ci.yml"><img src="https://github.com/Ait0u5hi/latchwise/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/Ait0u5hi/latchwise"><img src="https://api.scorecard.dev/projects/github.com/Ait0u5hi/latchwise/badge" alt="OpenSSF Scorecard"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="Apache 2.0 license"></a>
   <img src="https://img.shields.io/badge/python-3.11%2B-blue" alt="Python 3.11 or newer">
   <img src="https://img.shields.io/badge/status-pre--release-orange" alt="Pre-release: no tagged version yet">
@@ -176,7 +177,8 @@ every flag of the check.
 ## What latchwise is not
 
 - **Not a login server.** It runs inside your app; there is nothing else to deploy, back up or patch.
-- **Not a hosted service or a certified product.** Nobody runs it for you, and no auditor has signed it off.
+- **Not a hosted service or a certified product.** Nobody runs it for you, and no auditor has signed it off. It
+  does come with [compliance evidence](docs/compliance/README.md) you can use in your own audit.
 - **Not a package yet.** You copy the files in and pin them by hash; there is nothing on PyPI.
 - **Not your screens.** latchwise does the mechanics; your app draws the sign-in, setup and account pages.
 
@@ -227,6 +229,8 @@ No version is tagged yet. See [CHANGELOG.md](CHANGELOG.md).
 - [Local accounts](docs/accounts.md): setup, invites, roles, recovery, agents, the audit log
 - [Passkeys and organization sign-in](docs/passkeys-and-org-login.md)
 - [Conformance](docs/conformance.md): the black-box check and what it covers
+- [Compliance evidence](docs/compliance/README.md): the OWASP ASVS and NIST 800-63B map, signed releases, and how to
+  use them in a SOC 2 or ISO 27001 audit
 
 ## Contributing
 
