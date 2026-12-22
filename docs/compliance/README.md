@@ -9,6 +9,7 @@ asks for it, and the test that shows it. You use that evidence in your own audit
 | Evidence | Where | What it shows |
 | --- | --- | --- |
 | Control map | [control-map.md](control-map.md) | Each OWASP ASVS 5.0 requirement for authentication, sessions, authorization and OpenID Connect clients, and the NIST SP 800-63B-4 sections for a verifier, mapped to latchwise's rules and the test that evidences each one. It also says plainly what latchwise does not do and what your app must do. |
+| GDPR, NIST SP 800-53, FedRAMP | [other-frameworks.md](other-frameworks.md) | What latchwise stores about a person, and what it gives you to show for GDPR, the SP 800-53 controls a sign-in touches, and FedRAMP's 2026 rules; what stays your job. |
 | The rules | [rules.md](../rules.md) | Every rule (SI-1 to SI-25) and the standard behind it. |
 | Tests | `python/tests/`, `conformance/` | `make ci` runs them; CI runs them on every change, on Python 3.11 and 3.13. |
 | Conformance check | [conformance.md](../conformance.md) | Run it against your own running app: it checks your wiring, not only the library. |
